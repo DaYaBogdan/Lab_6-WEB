@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+
+<html>
+  <head>
+    <title>contacts</title>
+    <meta charset="utf-8" />
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <link rel="stylesheet" href="../styles/inputs.css" />
+    <link rel="stylesheet" href="../styles/buttons.css" />
+    <link rel="stylesheet" href="../styles/main_style.css" />
+  </head>
+
+  <body>
+    <div class="strip">
+      <style>
+        .strip h1,
+        .strip h2,
+        .strip h3 {
+          margin: auto;
+          text-align: left;
+        }
+
+        input,
+        textarea {
+          margin: 2em 0px;
+        }
+
+        input[type="radio"] {
+          margin: 1em 0px;
+        }
+        .error-message {
+          color: red;
+          font-size: 14px;
+          margin-top: 5px;
+          display: block;
+        }
+        .form-group {
+          margin-bottom: 1em;
+        }
+        .radio-group {
+          display: flex;
+          gap: 1em;
+          align-items: center;
+        }
+      </style>
+
+      <div id="app">
+        <fieldset>
+          <legend><h1>Введите Контактные данные:</h1></legend>
+
+          <form>
+            <div style="margin: 2em">
+              <div style="display: flex; gap: 2em; flex-wrap: wrap">
+                <div>
+                  <label><h2>Введите имя:</h2></label>
+                  <input type="text" v-model="formData.name" :class="{ 'error': hasError('name') }" />
+                  <label style="color: red" v-show="hasError('name')">Введите имя</label>
+                </div>
+
+                <div>
+                  <label><h2>Введите фамилию:</h2></label>
+                  <input type="text" v-model="formData.surname" :class="{ 'error': hasError('surname') }" />
+                  <label style="color: red" v-show="hasError('surname')">Введите фамилию</label>
+                </div>
+
+                <div>
+                  <label><h2>Выберите пол:</h2></label>
+                  <div style="display: flex; gap: 2em; flex-wrap: wrap; margin: 2.3em 0px">
+                    <h2 v-for="(label, key) in sexOptions" :key="key" style="display: flex; gap: 0.5em">
+                      <input type="radio" v-model="formData.sex" :value="key" />
+                      <span>{{ label }}</span>
+                    </h2>
+                  </div>
+                </div>
+
+                <div>
+                  <label><h2>Выберите Возраст:</h2></label>
+                  <input type="number" v-model.number="formData.age" :class="{ 'error': hasError('age') }" />
+                  <label style="color: red" v-show="hasError('age')">Введите корректный возраст</label>
+                </div>
+
+                <div>
+                  <label><h2>Ваш email:</h2></label>
+                  <input type="text" v-model="formData.email" :class="{ 'error': hasError('email') }" placeholder="foo@gmail.com" />
+                  <label style="color: red" v-show="hasError('email')">Ошибка в почте</label>
+                </div>
+
+                <div>
+                  <label><h2>Ваш комментарий:</h2></label>
+                  <input type="text" placeholder="Ваш комментарий" />
+                </div>
+
+                <div class="form-group">
+                  <label><h2>Ваш телефон:</h2></label>
+                  <input type="text" v-model="formData.phone" :class="{ 'error': hasError('phone') }" placeholder="+7/+3..." />
+                  <label style="color: red" v-show="hasError('phone')">Ошибка в номере телефона</label>
+                </div>
+              </div>
+
+              <div style="display: flex; gap: 1em; margin: 2em 0px">
+                <button type="button" @click="validateForm">Отправить</button>
+                <button type="button" @click="resetForm">Сбросить</button>
+              </div>
+            </div>
+          </form>
+        </fieldset>
+      </div>
+
+      <script>
+        const {createApp} = Vue;
+
+        const app = createApp({
+          data() {
+            return {
+              formData: {
+                name: "",
+                surname: "",
+                age: "",
+                sex: "",
+                email: "",
+                commentary: "",
+                phone: "",
+              },
+              sexOptions: {
+                M: "Male",
+                F: "Female",
+              },
+              validationErrors: [],
+            };
+          },
+          methods: {
+            validateFields() {
+              this.validationErrors = [];
+
+              if (!this.formData.name.trim()) {
+                this.validationErrors.push({field: "name", message: "Введите имя!"});
+              }
+
+              if (!this.formData.surname.trim()) {
+                this.validationErrors.push({field: "surname", message: "Введите фамилию!"});
+              }
+
+              if (!this.formData.age || this.formData.age <= 0) {
+                this.validationErrors.push({field: "age", message: "Укажите корректный возраст!"});
+              }
+
+              if (!this.formData.email) {
+                this.validationErrors.push({field: "email", message: "Укажите email!"});
+              }
+
+              if (!this.formData.phone) {
+                this.validationErrors.push({field: "phone", message: "Укажите телефон!"});
+              }
+            },
+
+            hasError(fieldName) {
+              return this.validationErrors.some((error) => error.field === fieldName);
+            },
+
+            getError(fieldName) {
+              const error = this.validationErrors.find((error) => error.field === fieldName);
+              return error ? error.message : "";
+            },
+
+            validateForm() {
+              this.validateFields();
+            },
+
+            resetForm() {
+              this.formData = {
+                name: "",
+                surname: "",
+                age: "",
+                sex: "",
+                email: "",
+                phone: "",
+              };
+              this.validationErrors = [];
+            },
+          },
+        });
+
+        app.mount("#app");
+      </script>
+    </div>
+  </body>
+</html>
